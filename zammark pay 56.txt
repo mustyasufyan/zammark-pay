@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zammark Pay - Recharge. Pay. Connect.</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0A1128;color:#fff;max-width:480px;margin:auto;min-height:100vh;padding-bottom:100px}
+.screen{display:none;padding:20px}
+.screen.active{display:block}
+.center{text-align:center;padding-top:70px}
+.logo-big{font-size:38px;font-weight:900}
+.logo-big span{color:#3B82F6}
+.sub{color:#9CA3AF;margin:8px 0 30px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:800}.logo span{color:#3B82F6}
+.balance{background:linear-gradient(135deg,#1E3A8A,#2563EB);border-radius:20px;padding:22px;margin-top:10px}
+.balance h1{font-size:32px;margin:8px 0 16px}
+.btns{display:flex;gap:10px}
+.btns button{flex:1;padding:12px;border:0;border-radius:12px;font-weight:700;cursor:pointer}
+.btn-white{background:#fff;color:#0A1128}.btn-dark{background:rgba(255,255,255,.2);color:#fff}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0;text-align:center}
+.quick div{background:#162144;padding:14px 5px;border-radius:16px;font-size:12px;cursor:pointer}
+.quick span{font-size:22px;display:block;margin-bottom:6px}
+.card{background:#162144;border-radius:18px;padding:16px;margin-top:12px}
+.card h3{margin-bottom:10px}
+input,select{width:100%;padding:13px;border-radius:12px;border:0;margin:6px 0;background:#0A1128;color:#fff;outline:none;border:1px solid #263154}
+.big-btn{width:100%;padding:14px;background:#2563EB;color:#fff;border:0;border-radius:12px;font-weight:800;margin-top:10px;cursor:pointer;font-size:16px}
+.big-btn.green{background:#16A34A}.outline{background:transparent;border:1px solid #3B82F6;color:#fff}
+.tx{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #263154}
+.tx:last-child{border:0}
+.success{color:#4ADE80;font-weight:700}.pending{color:#FACC15;font-weight:700}.failed{color:#F87171;font-weight:700}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;background:#0F1A3A;display:flex;justify-content:space-around;padding:14px 0;border-top:1px solid #263154;z-index:10}
+.nav div{text-align:center;font-size:12px;color:#9CA3AF;cursor:pointer}
+.nav.active{color:#fff;font-weight:800}
+.hide{display:none}
+.pill{display:inline-block;background:#1E3A8A;padding:6px 12px;border-radius:20px;font-size:12px;margin:4px 4px 0 0;cursor:pointer}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:#162144;padding:14px;border-radius:14px}
+.stat b{font-size:20px}
+</style>
+</head>
+<body>
+
+<!-- SPLASH / LOGIN -->
+<div id="screen-login" class="screen active">
+ <div class="center">
+ <div style="font-size:60px">💳</div>
+ <div class="logo-big">Zammark <span>Pay</span></div>
+ <p class="sub">Recharge. Pay. Connect.</p>
+ <div class="card" style="text-align:left">
+ <h3>Welcome Back</h3>
+ <input id="login-name" placeholder="Your Name e.g. Mustapha" />
+ <input id="login-phone" placeholder="Phone e.g. 08145553686" />
+ <input id="login-pin" type="password" placeholder="PIN (any 4 digits)" maxlength="4" />
+ <button class="big-btn" onclick="login()">Login to Zammark Pay →</button>
+ <p style="font-size:12px;color:#9CA3AF;text-align:center;margin-top:10px">Demo app — data saves on this phone only</p>
+ </div>
+ </div>
+</div>
+
+<!-- HOME / DASHBOARD -->
+<div id="screen-home" class="screen">
+ <div class="top"><div class="logo">Zammark <span>Pay</span></div><div onclick="show('profile')">🔔 <span id="userAvatar">👤</span></div></div>
+ <p class="sub">Hello, <b id="userName">Mustapha</b> 👋<br>Recharge. Pay. Connect.</p>
+ <div class="balance">
+ <small>Wallet Balance</small>
+ <h1 id="balance">₦ 0.00</h1>
+ <small id="accountNo">Account: 8145553686 • Zammark MFB</small><br><br>
+ <div class="btns">
+ <button class="btn-white" onclick="openPay('Add Money')">+ Add Money</button>
+ <button class="btn-dark" onclick="openPay('Send Money')">Send</button>
+ <button class="btn-dark" onclick="openPay('Withdraw')">Withdraw</button>
+ </div>
+ </div>
+ <div class="quick">
+ <div onclick="openPay('Airtime')"><span>📱</span>Airtime</div>
+ <div onclick="openPay('Data')"><span>🌐</span>Data</div>
+ <div onclick="openPay('Electricity')"><span>💡</span>Electricity</div>
+ <div onclick="openPay('TV')"><span>📺</span>TV</div>
+ </div>
+ <div class="stat-grid">
+ <div class="stat"><small>Today Spent</small><br><b id="todaySpent">₦0</b></div>
+ <div class="stat"><small>Total Transactions</small><br><b id="totalTx">0</b></div>
+ </div>
+ <div class="card"><h3>Recent Transactions</h3><div id="homeList"></div><button class="big-btn outline" onclick="show('transactions')">View All Transactions →</button></div>
+</div>
+
+<!-- PAY / RECHARGE -->
+<div id="screen-pay" class="screen">
+ <h2 id="payTitle">Pay / Recharge</h2>
+ <p class="sub">Choose service and complete payment</p>
+ <div class="card">
+ <label>Service</label>
+ <select id="payService" onchange="updatePayHints()">
+ <option>Airtime</option><option>Data</option><option>Electricity</option><option>TV</option><option>Send Money</option><option>Add Money</option><option>Withdraw</option>
+ </select>
+ <label id="payLabel1">Phone Number</label>
+ <input id="payTo" placeholder="e.g. 08145553686 / MTN" />
+ <div id="networkRow"><span class="pill" onclick="setTo('MTN')">MTN</span><span class="pill" onclick="setTo('Airtel')">Airtel</span><span class="pill" onclick="setTo('Glo')">Glo</span><span class="pill" onclick="setTo('9mobile')">9mobile</span></div>
+ <label>Amount (₦)</label>
+ <input id="payAmount" type="number" placeholder="e.g. 1000" />
+ <div><span class="pill" onclick="setAmt(500)">₦500</span><span class="pill" onclick="setAmt(1000)">₦1,000</span><span class="pill" onclick="setAmt(2500)">₦2,500</span><span class="pill" onclick="setAmt(5000)">₦5,000</span></div>
+ <label>Note (optional)</label>
+ <input id="payNote" placeholder="e.g. For Mum" />
+ <button class="big-btn green" onclick="doPay()">Pay Now →</button>
+ <button class="big-btn outline" onclick="show('home')">Cancel</button>
+ <p id="payMsg" style="margin-top:10px;color:#4ADE80"></p>
+ </div>
+</div>
+
+<!-- TRANSACTIONS -->
+<div id="screen-transactions" class="screen">
+ <h2>Transactions</h2><p class="sub">All your payment records</p>
+ <input id="searchTx" placeholder="🔍 Search e.g. MTN, DSTV..." oninput="render()" />
+ <div style="margin-top:10px"><span class="pill" onclick="filter='All';render()">All</span><span class="pill" onclick="filter='Success';render()">Success</span><span class="pill" onclick="filter='Pending';render()">Pending</span></div>
+ <div class="card"><div id="fullList"></div></div>
+ <button class="big-btn outline" onclick="exportCSV()">⬇ Download Report (CSV)</button>
+ <button class="big-btn" style="background:#DC2626" onclick="clearAll()">Clear All Records</button>
+</div>
+
+<!-- PROFILE / MORE -->
+<div id="screen-profile" class="screen">
+ <h2>Profile</h2><p class="sub">Zammark Pay Account</p>
+ <div class="card"><h3 id="profileName">Mustapha Abu Sufyan</h3><p id="profilePhone">08145553686</p><p>Zammark Technologies Limited • Abuja, Nigeria</p><p style="margin-top:8px">KYC: <b style="color:#4ADE80">Verified</b></p></div>
+ <div class="card"><h3>About Zammark Pay</h3><p style="color:#CBD5E1;line-height:1.6">Recharge airtime, data, electricity and TV. Send money fast and track every transaction. Built by Zammark Technologies Limited.</p></div>
+ <button class="big-btn" style="background:#DC2626" onclick="logout()">Logout</button>
+</div>
+
+<div class="nav" id="bottomNav">
+ <div id="nav-home" class="active" onclick="show('home')">🏠<br>Home</div>
+ <div id="nav-pay" onclick="show('pay')">💳<br>Pay</div>
+ <div id="nav-transactions" onclick="show('transactions')">📄<br>Transactions</div>
+ <div id="nav-profile" onclick="show('profile')">👤<br>More</div>
+</div>
+
+<script>
+let filter='All';
+let data = JSON.parse(localStorage.getItem('zammarkpay')||'null') || {
+ balance:125400, name:"Mustapha", phone:"08145553686",
+ txs:[
+ {service:"Airtime", to:"MTN - 0814...", amt:1000, status:"Success", date:new Date().toLocaleString()},
+ {service:"Data", to:"Airtel - 5GB", amt:2500, status:"Success", date:new Date().toLocaleString()},
+ {service:"Send Money", to:"Received from Musa", amt:-10000, status:"Success", date:new Date().toLocaleString()},
+ {service:"TV", to:"DSTV - Compact", amt:7500, status:"Pending", date:new Date().toLocaleString()},
+ ]
+};
+function save(){ localStorage.setItem('zammarkpay', JSON.stringify(data)); }
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById('screen-'+id).classList.add('active');
+ document.querySelectorAll('.nav div').forEach(n=>n.classList.remove('active'));
+ let nav=document.getElementById('nav-'+id); if(nav) nav.classList.add('active');
+ if(id==='home'||id==='transactions') render();
+ window.scrollTo(0,0);
+}
+function login(){
+ let n=document.getElementById('login-name').value.trim();
+ let p=document.getElementById('login-phone').value.trim();
+ if(n) data.name=n; if(p) data.phone=p;
+ save(); show('home'); render();
+}
+function logout(){ show('login'); }
+function setTo(v){ document.getElementById('payTo').value=v+" - "; }
+function setAmt(v){ document.getElementById('payAmount').value=v; }
+function openPay(service){
+ document.getElementById('payService').value=service;
+ document.getElementById('payTitle').innerText=service;
+ updatePayHints(); show('pay');
+}
+function updatePayHints(){
+ let s=document.getElementById('payService').value;
+ document.getElementById('payLabel1').innerText = (s==='Send Money'||s==='Add Money'||s==='Withdraw') ? "To / From": "Phone / Account Number";
+}
+function doPay(){
+ let service=document.getElementById('payService').value;
+ let to=document.getElementById('payTo').value || service;
+ let amt=parseInt(document.getElementById('payAmount').value);
+ if(!amt||amt<=0) return alert("Enter amount");
+ if(service!=="Add Money" && amt>data.balance) return alert("Insufficient balance! Add money first.");
+ if(service==="Add Money"||service==="Send Money"&&to.toLowerCase().includes("receiv")) data.balance+=amt;
+ else if(service==="Add Money") data.balance+=amt;
+ else data.balance-=amt;
+ // Simple rule: Add Money adds, others subtract. Send Money with "Received" in note adds.
+ let note=document.getElementById('payNote').value;
+ if(service==="Send Money" && note.toLowerCase().includes("received")) data.balance+=amt*2;
+ data.txs.unshift({service:service, to:to, amt: (service==="Add Money"?-amt:amt), status:"Success", date:new Date().toLocaleString()});
+ save(); render();
+ document.getElementById('payMsg').innerText="✅ "+service+" of ₦"+amt.toLocaleString()+" Successful!";
+ document.getElementById('payTo').value=""; document.getElementById('payAmount').value=""; document.getElementById('payNote').value="";
+ setTimeout(()=>show('home'),1200);
+}
+function render(){
+ document.getElementById('balance').innerText="₦ "+data.balance.toLocaleString()+".00";
+ document.getElementById('userName').innerText=data.name;
+ document.getElementById('accountNo').innerText="Account: "+data.phone+" • Zammark MFB";
+ document.getElementById('profileName').innerText=data.name;
+ document.getElementById('profilePhone').innerText=data.phone;
+ document.getElementById('totalTx').innerText=data.txs.length;
+ let today=data.txs.filter(t=>t.amt>0).reduce((a,t)=>a+t.amt,0);
+ document.getElementById('todaySpent').innerText="₦"+today.toLocaleString();
+ let q=(document.getElementById('searchTx')?.value||"").toLowerCase();
+ let list=data.txs.filter(t=> filter==='All'||t.status===filter).filter(t=>(t.service+t.to).toLowerCase().includes(q));
+ let html=list.map(t=>`<div class="tx"><div><b>${t.service}</b><br><small>${t.to} • ${t.date}</small></div><div style="text-align:right"><b>${t.amt<0?"+":"-"}₦${Math.abs(t.amt).toLocaleString()}</b><br><span class="${t.status.toLowerCase()}">${t.status}</span></div></div>`).join('') || "<p>No transactions yet</p>";
+ document.getElementById('homeList').innerHTML=data.txs.slice(0,4).map(t=>`<div class="tx"><div><b>${t.service}</b><br><small>${t.to}</small></div><div><b>${t.amt<0?"+":"-"}₦${Math.abs(t.amt).toLocaleString()}</b><br><span class="${t.status.toLowerCase()}">${t.status}</span></div></div>`).join('');
+ document.getElementById('fullList').innerHTML=html;
+}
+function exportCSV(){
+ let csv="Service,To,Amount,Status,Date\n"+data.txs.map(t=>`${t.service},"${t.to}",${t.amt},${t.status},"${t.date}"`).join("\n");
+ let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='zammark-pay-transactions.csv'; a.click();
+}
+function clearAll(){ if(confirm("Clear all?")){ data.txs=[]; save(); render(); } }
+render();
+if(data.name!=="Mustapha"||localStorage.getItem('zammarkpay')){ /* stay on login first time for demo */ }
+</script>
+</body>
+</html>
